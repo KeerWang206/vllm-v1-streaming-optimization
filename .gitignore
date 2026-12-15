@@ -1,12 +1,11 @@
+/vllm_source
 /vllm-cu126-quant-kernel
 /models
 /driver_lib/
 /third_party/
 /tmp/
-/experiments/runs/
-/experiments/INTERVIEW_EXPERIMENT_LOG.md
-/experiments/**/results/*/
-/experiments/**/figures/
+/artifacts/
+/data/source/
 *.py[cod]
 __pycache__/
 .pytest_cache/

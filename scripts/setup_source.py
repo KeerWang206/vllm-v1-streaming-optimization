@@ -11,8 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "b8b302cde434df8c9289a2b465406b47ebab1c2d"
 PATCHES = (
-    ROOT / "patches/0001-fp8-fusion-prefix-router.patch",
-    ROOT / "patches/0002-async-bounded-short-prefill.patch",
+    ROOT / "patches/01_cuda_fusion.patch",
+    ROOT / "patches/02_prefix_router.patch",
+    ROOT / "patches/03_short_prefill.patch",
 )
 
 
@@ -25,7 +26,7 @@ def main() -> None:
     parser.add_argument("--source", default="https://github.com/vllm-project/vllm.git",
                         help="vLLM Git URL or local Git repository")
     parser.add_argument("--target", type=Path,
-                        default=ROOT / "vllm-cu126-quant-kernel")
+                        default=ROOT / "vllm_source")
     args = parser.parse_args()
     target = args.target.resolve()
     if target.exists():

@@ -1,0 +1,157 @@
+{
+  "benchmark": "gsm8k_test",
+  "model": "/home/kerwang/code/vllm_project/models/Qwen3-14B-W8A8-FP8-Dynamic",
+  "tensor_parallel_size": 1,
+  "kv_cache_dtype": "fp8",
+  "fused_kernels": true,
+  "enforce_eager": false,
+  "total": 1319,
+  "correct": 1253,
+  "accuracy_pct": 95.0,
+  "load_seconds": 64.99,
+  "gen_seconds": 103.3,
+  "total_output_tokens": 334137,
+  "output_tokens_per_s": 3234.57,
+  "details_sample": [
+    {
+      "idx": 0,
+      "gold": "18",
+      "pred": "18",
+      "correct": true,
+      "output_tokens": 210
+    },
+    {
+      "idx": 1,
+      "gold": "3",
+      "pred": "3",
+      "correct": true,
+      "output_tokens": 130
+    },
+    {
+      "idx": 2,
+      "gold": "70000",
+      "pred": "70000",
+      "correct": true,
+      "output_tokens": 335
+    },
+    {
+      "idx": 3,
+      "gold": "540",
+      "pred": "540",
+      "correct": true,
+      "output_tokens": 131
+    },
+    {
+      "idx": 4,
+      "gold": "20",
+      "pred": "20",
+      "correct": true,
+      "output_tokens": 211
+    },
+    {
+      "idx": 5,
+      "gold": "64",
+      "pred": "64",
+      "correct": true,
+      "output_tokens": 369
+    },
+    {
+      "idx": 6,
+      "gold": "260",
+      "pred": "260",
+      "correct": true,
+      "output_tokens": 242
+    },
+    {
+      "idx": 7,
+      "gold": "160",
+      "pred": "160",
+      "correct": true,
+      "output_tokens": 373
+    },
+    {
+      "idx": 8,
+      "gold": "45",
+      "pred": "45",
+      "correct": true,
+      "output_tokens": 537
+    },
+    {
+      "idx": 9,
+      "gold": "460",
+      "pred": "460",
+      "correct": true,
+      "output_tokens": 222
+    },
+    {
+      "idx": 10,
+      "gold": "366",
+      "pred": "366",
+      "correct": true,
+      "output_tokens": 186
+    },
+    {
+      "idx": 11,
+      "gold": "694",
+      "pred": "694",
+      "correct": true,
+      "output_tokens": 222
+    },
+    {
+      "idx": 12,
+      "gold": "13",
+      "pred": "12",
+      "correct": false,
+      "output_tokens": 346
+    },
+    {
+      "idx": 13,
+      "gold": "18",
+      "pred": "18",
+      "correct": true,
+      "output_tokens": 493
+    },
+    {
+      "idx": 14,
+      "gold": "60",
+      "pred": "60",
+      "correct": true,
+      "output_tokens": 254
+    },
+    {
+      "idx": 15,
+      "gold": "125",
+      "pred": "125",
+      "correct": true,
+      "output_tokens": 259
+    },
+    {
+      "idx": 16,
+      "gold": "230",
+      "pred": "230",
+      "correct": true,
+      "output_tokens": 192
+    },
+    {
+      "idx": 17,
+      "gold": "57500",
+      "pred": "57500",
+      "correct": true,
+      "output_tokens": 331
+    },
+    {
+      "idx": 18,
+      "gold": "7",
+      "pred": "7",
+      "correct": true,
+      "output_tokens": 176
+    },
+    {
+      "idx": 19,
+      "gold": "6",
+      "pred": "6",
+      "correct": true,
+      "output_tokens": 421
+    }
+  ]
+}

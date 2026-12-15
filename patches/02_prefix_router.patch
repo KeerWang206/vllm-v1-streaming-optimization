@@ -1,0 +1,316 @@
+diff --git a/vllm/v1/engine/core_client.py b/vllm/v1/engine/core_client.py
+index a84b0e5510..60758106f0 100644
+--- a/vllm/v1/engine/core_client.py
++++ b/vllm/v1/engine/core_client.py
+@@ -3,6 +3,7 @@
+ import asyncio
+ import contextlib
+ import multiprocessing
++import os
+ import queue
+ import sys
+ import uuid
+@@ -31,6 +32,12 @@ from vllm.v1.engine import (EngineCoreOutputs, EngineCoreRequest,
+                             UtilityOutput)
+ from vllm.v1.engine.coordinator import DPCoordinator
+ from vllm.v1.engine.core import EngineCore, EngineCoreProc
++from vllm.v1.engine.dp_work_router import (PrefixAffinityTracker,
++                                         choose_prefix_work_aware_engine,
++                                         choose_work_aware_engine,
++                                         compute_prefix_block_hashes,
++                                         extra_prefill_units,
++                                         release_prefill_debt)
+ from vllm.v1.engine.exceptions import EngineDeadError
+ from vllm.v1.engine.utils import (CoreEngineActorManager,
+                                   CoreEngineProcManager, launch_core_engines)
+@@ -1121,37 +1128,92 @@ class DPLBAsyncMPClient(DPAsyncMPClient):
+ 
+         # To route aborts to the correct engine.
+         self.reqs_in_flight: dict[str, EngineIdentity] = {}
++        self._work_aware_routing = (os.getenv("VLLM_EXPERIMENT_DP_WORK_ROUTER")
++                                    == "1")
++        self._prefix_aware_routing = (
++            os.getenv("VLLM_EXPERIMENT_DP_PREFIX_ROUTER") == "1"
++            and bool(vllm_config.cache_config.enable_prefix_caching))
++        self._prefill_debt_by_engine: list[int] = []
++        self._prefill_debt_by_request: dict[str, tuple[int, int]] = {}
++        self._prefix_tracker: PrefixAffinityTracker | None = None
+ 
+         super().__init__(vllm_config, executor_class, log_stats,
+                          client_addresses, client_count, client_index)
+ 
+         assert len(self.core_engines) > 1
++        self._prefill_debt_by_engine = [0] * len(self.core_engines)
++        if self._prefix_aware_routing:
++            block_size = vllm_config.cache_config.block_size or 16
++            self._prefix_tracker = PrefixAffinityTracker(
++                len(self.core_engines), block_size=block_size)
++            logger.info(
++                "Experimental DP prefix-work routing enabled (block_size=%d)",
++                block_size)
++        elif self._work_aware_routing:
++            logger.info("Experimental DP prompt-work routing enabled")
+ 
+         self.eng_start_index = (len(self.core_engines) *
+                                 self.client_index) // client_count
+ 
+     def get_core_engine_for_request(
+             self, request: EngineCoreRequest) -> EngineIdentity:
++        prompt_tokens = len(request.prompt_token_ids or ())
++        prefix_hashes: list[int] = []
++        matched_tokens: list[int] | None = None
++        extra_debt: int | None = None
++        if self._prefix_aware_routing and self._prefix_tracker is not None:
++            prefix_hashes = compute_prefix_block_hashes(
++                request.prompt_token_ids or (),
++                block_size=self._prefix_tracker.block_size)
++            matched_tokens = self._prefix_tracker.match_tokens(prefix_hashes)
++
+         # Engines are in rank order.
+         if (eng_index := request.data_parallel_rank) is None:
+             current_counts = self.lb_engines
+             # TODO use P2C alg for larger DP sizes
+             num_engines = len(current_counts)
+-            min_score = sys.maxsize
+-            eng_index = 0
+-            for i in range(num_engines):
+-                # Start from client_index to help with balancing when engines
+-                # are empty.
+-                idx = (self.eng_start_index + i) % num_engines
+-                waiting, running = current_counts[idx]
+-                score = waiting * 4 + running
+-                if score < min_score:
+-                    min_score = score
+-                    eng_index = idx
++            if self._prefix_aware_routing and matched_tokens is not None:
++                eng_index, extra_debt = choose_prefix_work_aware_engine(
++                    current_counts, self._prefill_debt_by_engine,
++                    self.eng_start_index, prompt_tokens, matched_tokens)
++            elif self._work_aware_routing:
++                eng_index = choose_work_aware_engine(
++                    current_counts, self._prefill_debt_by_engine,
++                    self.eng_start_index)
++            else:
++                min_score = sys.maxsize
++                eng_index = 0
++                for i in range(num_engines):
++                    # Start from client_index to help with balancing when engines
++                    # are empty.
++                    idx = (self.eng_start_index + i) % num_engines
++                    waiting, running = current_counts[idx]
++                    score = waiting * 4 + running
++                    if score < min_score:
++                        min_score = score
++                        eng_index = idx
+             # Increment local waiting count for better balancing between stats
+             # updates from the coordinator (which happen every 100ms).
+             current_counts[eng_index][0] += self.client_count
+ 
++        if self._prefix_aware_routing and self._prefix_tracker is not None:
++            if extra_debt is None:
++                matched_for_chosen = (matched_tokens[eng_index]
++                                      if matched_tokens is not None else 0)
++                extra_debt = extra_prefill_units(
++                    max(0, prompt_tokens - matched_for_chosen))
++            if extra_debt:
++                self._prefill_debt_by_engine[eng_index] += extra_debt
++                self._prefill_debt_by_request[request.request_id] = (
++                    eng_index, extra_debt)
++            self._prefix_tracker.record(eng_index, prefix_hashes)
++        elif self._work_aware_routing:
++            extra = extra_prefill_units(prompt_tokens)
++            if extra:
++                self._prefill_debt_by_engine[eng_index] += extra
++                self._prefill_debt_by_request[request.request_id] = (
++                    eng_index, extra)
++
+         chosen_engine = self.core_engines[eng_index]
+         # Record which engine is chosen for this request, to handle aborts.
+         self.reqs_in_flight[request.request_id] = chosen_engine
+@@ -1167,10 +1229,23 @@ class DPLBAsyncMPClient(DPAsyncMPClient):
+     @staticmethod
+     async def process_engine_outputs(self: "DPLBAsyncMPClient",
+                                      outputs: EngineCoreOutputs):
++        if (self._work_aware_routing
++                or getattr(self, "_prefix_aware_routing", False)):
++            # A first output token proves that Prefill has finished. Release
++            # the extra prompt charge; native running counts cover Decode.
++            for output in outputs.outputs:
++                if output.new_token_ids:
++                    self._release_prefill_debt(output.request_id)
++            for req_id in outputs.finished_requests or ():
++                self._release_prefill_debt(req_id)
+         if outputs.finished_requests and self.reqs_in_flight:
+             for req_id in outputs.finished_requests:
+                 self.reqs_in_flight.pop(req_id, None)
+ 
++    def _release_prefill_debt(self, request_id: str) -> None:
++        release_prefill_debt(self._prefill_debt_by_request,
++                             self._prefill_debt_by_engine, request_id)
++
+     async def abort_requests_async(self, request_ids: list[str]) -> None:
+         if not request_ids or self.resources.engine_dead:
+             return
+@@ -1179,6 +1254,9 @@ class DPLBAsyncMPClient(DPAsyncMPClient):
+             # Fast-path common case.
+             if engine := self.reqs_in_flight.get(request_ids[0]):
+                 await self._abort_requests(request_ids, engine)
++                if (self._work_aware_routing
++                        or getattr(self, "_prefix_aware_routing", False)):
++                    self._release_prefill_debt(request_ids[0])
+             return
+ 
+         by_engine = defaultdict[EngineIdentity, list[str]](list)
+@@ -1187,6 +1265,10 @@ class DPLBAsyncMPClient(DPAsyncMPClient):
+                 by_engine[engine].append(req_id)
+         for engine, req_ids in by_engine.items():
+             await self._abort_requests(req_ids, engine)
++            if (self._work_aware_routing
++                    or getattr(self, "_prefix_aware_routing", False)):
++                for req_id in req_ids:
++                    self._release_prefill_debt(req_id)
+ 
+     async def _abort_requests(self, request_ids: list[str],
+                               engine: EngineIdentity) -> None:
+diff --git a/vllm/v1/engine/dp_work_router.py b/vllm/v1/engine/dp_work_router.py
+new file mode 100644
+index 0000000000..bb9d464031
+--- /dev/null
++++ b/vllm/v1/engine/dp_work_router.py
+@@ -0,0 +1,136 @@
++# SPDX-License-Identifier: Apache-2.0
++"""Opt-in prompt-work and bounded prefix-affinity DP request routing."""
++
++from __future__ import annotations
++
++from collections import OrderedDict
++from collections.abc import Sequence
++
++
++def extra_prefill_units(prompt_tokens: int) -> int:
++    """Additional 256-token chunks beyond the ordinary one-request charge."""
++    return max(0, (max(0, prompt_tokens) + 255) // 256 - 1)
++
++
++def choose_work_aware_engine(counts: list[list[int]],
++                             debts: list[int], start_index: int) -> int:
++    """Minimize native queue score plus outstanding long-prefill work.
++
++    Ties retain vLLM's client-index rotation. Debt is removed when a request
++    emits its first token, so decode remains represented by running counts.
++    """
++    if not counts or len(counts) != len(debts):
++        raise ValueError("counts and debts must have the same nonzero size")
++    best, best_score = 0, None
++    for offset in range(len(counts)):
++        index = (start_index + offset) % len(counts)
++        waiting, running = counts[index]
++        score = waiting * 4 + running + debts[index]
++        if best_score is None or score < best_score:
++            best, best_score = index, score
++    return best
++
++
++def compute_prefix_block_hashes(prompt_token_ids: Sequence[int],
++                                block_size: int = 16,
++                                max_blocks: int = 512) -> list[int]:
++    """Compute chained per-block prefix hashes for client-side affinity."""
++    if block_size <= 0 or not prompt_token_ids:
++        return []
++    num_blocks = min(len(prompt_token_ids) // block_size, max_blocks)
++    hashes: list[int] = []
++    running_hash = 0x9E3779B97F4A7C15
++    for block_idx in range(num_blocks):
++        start = block_idx * block_size
++        block = tuple(prompt_token_ids[start:start + block_size])
++        running_hash = hash((running_hash, block))
++        hashes.append(running_hash)
++    return hashes
++
++
++class PrefixAffinityTracker:
++    """Bounded per-engine LRU of recently routed prefix block hashes."""
++
++    def __init__(self, num_engines: int, block_size: int = 16,
++                 capacity_per_engine: int = 8192) -> None:
++        if num_engines <= 0:
++            raise ValueError("num_engines must be positive")
++        if block_size <= 0:
++            raise ValueError("block_size must be positive")
++        self.num_engines = num_engines
++        self.block_size = block_size
++        self.capacity_per_engine = max(1, capacity_per_engine)
++        self._caches: list[OrderedDict[int, None]] = [
++            OrderedDict() for _ in range(num_engines)
++        ]
++
++    def match_tokens(self, prefix_hashes: Sequence[int]) -> list[int]:
++        """Return contiguous matched prefix tokens per engine."""
++        if not prefix_hashes:
++            return [0] * self.num_engines
++        matched_tokens: list[int] = []
++        for cache in self._caches:
++            matched_blocks = 0
++            for block_hash in prefix_hashes:
++                if block_hash in cache:
++                    matched_blocks += 1
++                else:
++                    break
++            matched_tokens.append(matched_blocks * self.block_size)
++        return matched_tokens
++
++    def record(self, engine_index: int, prefix_hashes: Sequence[int]) -> None:
++        """Record prefix block hashes routed to engine_index with LRU eviction."""
++        if not prefix_hashes:
++            return
++        cache = self._caches[engine_index]
++        for block_hash in prefix_hashes:
++            if block_hash in cache:
++                cache.move_to_end(block_hash)
++            else:
++                cache[block_hash] = None
++                if len(cache) > self.capacity_per_engine:
++                    cache.popitem(last=False)
++
++
++def choose_prefix_work_aware_engine(
++    counts: list[list[int]],
++    debts: list[int],
++    start_index: int,
++    prompt_tokens: int,
++    matched_tokens_by_engine: Sequence[int],
++    max_affinity_bonus: int = 4,
++) -> tuple[int, int]:
++    """Select DP engine balancing queue load, uncached prefill debt, and prefix affinity.
++
++    Returns (chosen_engine_index, uncached_extra_debt_for_chosen_engine).
++    """
++    if (not counts or len(counts) != len(debts)
++            or len(counts) != len(matched_tokens_by_engine)):
++        raise ValueError("counts, debts, and matched_tokens must have equal nonzero size")
++    best_index = 0
++    best_score: int | None = None
++    best_extra = 0
++    for offset in range(len(counts)):
++        index = (start_index + offset) % len(counts)
++        waiting, running = counts[index]
++        matched = max(0, matched_tokens_by_engine[index])
++        uncached_tokens = max(0, prompt_tokens - matched)
++        candidate_extra = extra_prefill_units(uncached_tokens)
++        affinity_bonus = min(max_affinity_bonus, matched // 256)
++        score = waiting * 4 + running + debts[index] + candidate_extra - affinity_bonus
++        if best_score is None or score < best_score:
++            best_index = index
++            best_score = score
++            best_extra = candidate_extra
++    return best_index, best_extra
++
++
++def release_prefill_debt(debt_by_request: dict[str, tuple[int, int]],
++                         debt_by_engine: list[int], request_id: str) -> None:
++    """Release once even when abort and finish notifications race."""
++    entry = debt_by_request.pop(request_id, None)
++    if entry is not None:
++        engine, extra = entry
++        debt_by_engine[engine] -= extra
++        assert debt_by_engine[engine] >= 0
