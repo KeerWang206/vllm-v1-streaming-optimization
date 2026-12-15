@@ -1,0 +1,166 @@
+{
+  "week6_bf16_tp2_2gpu_historical_baseline": {
+    "source": "/home/kerwang/code/vllm_project/experiments/week06/results/qwen3_14b_tp2_gpu12_abba_rate2/summary.json",
+    "gpus": 2,
+    "topology": "TP2xDP1 (BF16)",
+    "workload": "mixed",
+    "rate_req_s": 2.0,
+    "repeats": 2,
+    "median_p99_itl_ms": 138.6,
+    "median_p99_ttft_ms": 1433.14,
+    "median_stream_slo_goodput_req_s": 0.238,
+    "comparison_limit": "Historical GPU 1/2 run with different scheduling; topology, quantization, kernels, and scheduling change together."
+  },
+  "week8_fp8_fused_tp1_1gpu": {
+    "gpus": 1,
+    "gpu_index": 1,
+    "topology": "TP1xDP1 (W8A8-FP8 + Fused CUDA + Async Short-Priority)",
+    "audit": "PASS",
+    "results": [
+      {
+        "workload": "mixed",
+        "rate_req_s": 2.0,
+        "repeats": 3,
+        "median_p99_itl_ms": 76.89,
+        "median_p99_ttft_ms": 631.17,
+        "median_p99_tpot_ms": 43.1,
+        "median_stream_slo_goodput_req_s": 1.927
+      },
+      {
+        "workload": "mixed",
+        "rate_req_s": 5.0,
+        "repeats": 3,
+        "median_p99_itl_ms": 90.44,
+        "median_p99_ttft_ms": 1587.53,
+        "median_p99_tpot_ms": 75.47,
+        "median_stream_slo_goodput_req_s": 4.491
+      },
+      {
+        "workload": "short",
+        "rate_req_s": 2.0,
+        "repeats": 3,
+        "median_p99_itl_ms": 24.26,
+        "median_p99_ttft_ms": 118.87,
+        "median_p99_tpot_ms": 19.8,
+        "median_stream_slo_goodput_req_s": 1.942
+      },
+      {
+        "workload": "short",
+        "rate_req_s": 5.0,
+        "repeats": 3,
+        "median_p99_itl_ms": 36.4,
+        "median_p99_ttft_ms": 137.16,
+        "median_p99_tpot_ms": 21.3,
+        "median_stream_slo_goodput_req_s": 4.648
+      }
+    ]
+  },
+  "week8_bf16_tp2_2gpu_matched_control": {
+    "gpus": 2,
+    "topology": "TP2xDP1 (BF16, same async short priority)",
+    "audit": "PASS",
+    "results": [
+      {
+        "workload": "mixed",
+        "rate_req_s": 2.0,
+        "repeats": 3,
+        "median_p99_itl_ms": 354.46,
+        "median_p99_ttft_ms": 7484.56,
+        "median_p99_tpot_ms": 293.48,
+        "median_stream_slo_goodput_req_s": 0.015
+      },
+      {
+        "workload": "mixed",
+        "rate_req_s": 5.0,
+        "repeats": 3,
+        "median_p99_itl_ms": 349.68,
+        "median_p99_ttft_ms": 11803.64,
+        "median_p99_tpot_ms": 287.29,
+        "median_stream_slo_goodput_req_s": 0.016
+      },
+      {
+        "workload": "short",
+        "rate_req_s": 2.0,
+        "repeats": 3,
+        "median_p99_itl_ms": 226.33,
+        "median_p99_ttft_ms": 719.77,
+        "median_p99_tpot_ms": 95.67,
+        "median_stream_slo_goodput_req_s": 0.045
+      },
+      {
+        "workload": "short",
+        "rate_req_s": 5.0,
+        "repeats": 3,
+        "median_p99_itl_ms": 327.52,
+        "median_p99_ttft_ms": 972.72,
+        "median_p99_tpot_ms": 116.06,
+        "median_stream_slo_goodput_req_s": 0.037
+      }
+    ]
+  },
+  "week8_fp8_fused_dp2_2gpu": {
+    "gpus": 2,
+    "gpu_indices": [
+      0,
+      1
+    ],
+    "topology": "TP1xDP2 (W8A8-FP8 + Fused CUDA + Async Short-Priority + DP Prompt-Debt Router)",
+    "audit": "PASS",
+    "results": [
+      {
+        "workload": "mixed",
+        "rate_req_s": 2.0,
+        "repeats": 3,
+        "median_p99_itl_ms": 73.92,
+        "median_p99_ttft_ms": 569.48,
+        "median_p99_tpot_ms": 34.02,
+        "median_stream_slo_goodput_req_s": 1.932
+      },
+      {
+        "workload": "mixed",
+        "rate_req_s": 5.0,
+        "repeats": 3,
+        "median_p99_itl_ms": 79.94,
+        "median_p99_ttft_ms": 694.68,
+        "median_p99_tpot_ms": 47.96,
+        "median_stream_slo_goodput_req_s": 4.545
+      },
+      {
+        "workload": "mixed",
+        "rate_req_s": 10.0,
+        "repeats": 3,
+        "median_p99_itl_ms": 84.46,
+        "median_p99_ttft_ms": 818.29,
+        "median_p99_tpot_ms": 56.66,
+        "median_stream_slo_goodput_req_s": 6.425
+      },
+      {
+        "workload": "short",
+        "rate_req_s": 2.0,
+        "repeats": 3,
+        "median_p99_itl_ms": 27.14,
+        "median_p99_ttft_ms": 106.06,
+        "median_p99_tpot_ms": 20.05,
+        "median_stream_slo_goodput_req_s": 1.941
+      },
+      {
+        "workload": "short",
+        "rate_req_s": 5.0,
+        "repeats": 3,
+        "median_p99_itl_ms": 36.1,
+        "median_p99_ttft_ms": 140.53,
+        "median_p99_tpot_ms": 21.43,
+        "median_stream_slo_goodput_req_s": 4.643
+      },
+      {
+        "workload": "short",
+        "rate_req_s": 10.0,
+        "repeats": 3,
+        "median_p99_itl_ms": 66.27,
+        "median_p99_ttft_ms": 157.21,
+        "median_p99_tpot_ms": 22.78,
+        "median_stream_slo_goodput_req_s": 8.674
+      }
+    ]
+  }
+}

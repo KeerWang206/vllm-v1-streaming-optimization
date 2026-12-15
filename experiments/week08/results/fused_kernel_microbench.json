@@ -1,0 +1,237 @@
+{
+  "_provenance": {
+    "source_file": "deep_fused_and_marlin_microbench.json",
+    "source_sha256": "ed95f74f17cf5a2ef0fc3fc909f825b42e1535718e9ca20fca78b6d5bfa45286",
+    "note": "selected fields from original measured summary; values unchanged"
+  },
+  "device": "NVIDIA GeForce RTX 4090 D",
+  "rmsnorm_dynamic_fp8": [
+    {
+      "hidden_size": 2560,
+      "num_tokens": 1,
+      "unfused_vllm_us": 5.222,
+      "inductor_triton_us": 2.355,
+      "custom_cuda_sm89_us": 1.946,
+      "speedup_vs_unfused": 2.68,
+      "speedup_vs_inductor": 1.21
+    },
+    {
+      "hidden_size": 2560,
+      "num_tokens": 16,
+      "unfused_vllm_us": 5.734,
+      "inductor_triton_us": 2.458,
+      "custom_cuda_sm89_us": 1.946,
+      "speedup_vs_unfused": 2.95,
+      "speedup_vs_inductor": 1.26
+    },
+    {
+      "hidden_size": 2560,
+      "num_tokens": 64,
+      "unfused_vllm_us": 6.554,
+      "inductor_triton_us": 2.662,
+      "custom_cuda_sm89_us": 2.15,
+      "speedup_vs_unfused": 3.05,
+      "speedup_vs_inductor": 1.24
+    },
+    {
+      "hidden_size": 2560,
+      "num_tokens": 256,
+      "unfused_vllm_us": 8.909,
+      "inductor_triton_us": 4.198,
+      "custom_cuda_sm89_us": 2.97,
+      "speedup_vs_unfused": 3.0,
+      "speedup_vs_inductor": 1.41
+    },
+    {
+      "hidden_size": 2560,
+      "num_tokens": 1024,
+      "unfused_vllm_us": 19.456,
+      "inductor_triton_us": 10.138,
+      "custom_cuda_sm89_us": 6.758,
+      "speedup_vs_unfused": 2.88,
+      "speedup_vs_inductor": 1.5
+    },
+    {
+      "hidden_size": 4096,
+      "num_tokens": 1,
+      "unfused_vllm_us": 5.632,
+      "inductor_triton_us": 3.584,
+      "custom_cuda_sm89_us": 2.048,
+      "speedup_vs_unfused": 2.75,
+      "speedup_vs_inductor": 1.75
+    },
+    {
+      "hidden_size": 4096,
+      "num_tokens": 16,
+      "unfused_vllm_us": 6.042,
+      "inductor_triton_us": 4.096,
+      "custom_cuda_sm89_us": 2.048,
+      "speedup_vs_unfused": 2.95,
+      "speedup_vs_inductor": 2.0
+    },
+    {
+      "hidden_size": 4096,
+      "num_tokens": 64,
+      "unfused_vllm_us": 7.066,
+      "inductor_triton_us": 4.301,
+      "custom_cuda_sm89_us": 2.355,
+      "speedup_vs_unfused": 3.0,
+      "speedup_vs_inductor": 1.83
+    },
+    {
+      "hidden_size": 4096,
+      "num_tokens": 256,
+      "unfused_vllm_us": 10.854,
+      "inductor_triton_us": 8.397,
+      "custom_cuda_sm89_us": 3.686,
+      "speedup_vs_unfused": 2.94,
+      "speedup_vs_inductor": 2.28
+    },
+    {
+      "hidden_size": 4096,
+      "num_tokens": 1024,
+      "unfused_vllm_us": 27.238,
+      "inductor_triton_us": 22.118,
+      "custom_cuda_sm89_us": 9.728,
+      "speedup_vs_unfused": 2.8,
+      "speedup_vs_inductor": 2.27
+    },
+    {
+      "hidden_size": 5120,
+      "num_tokens": 1,
+      "unfused_vllm_us": 6.349,
+      "inductor_triton_us": 4.506,
+      "custom_cuda_sm89_us": 2.355,
+      "speedup_vs_unfused": 2.7,
+      "speedup_vs_inductor": 1.91
+    },
+    {
+      "hidden_size": 5120,
+      "num_tokens": 16,
+      "unfused_vllm_us": 6.656,
+      "inductor_triton_us": 5.325,
+      "custom_cuda_sm89_us": 2.458,
+      "speedup_vs_unfused": 2.71,
+      "speedup_vs_inductor": 2.17
+    },
+    {
+      "hidden_size": 5120,
+      "num_tokens": 64,
+      "unfused_vllm_us": 7.987,
+      "inductor_triton_us": 5.53,
+      "custom_cuda_sm89_us": 2.765,
+      "speedup_vs_unfused": 2.89,
+      "speedup_vs_inductor": 2.0
+    },
+    {
+      "hidden_size": 5120,
+      "num_tokens": 256,
+      "unfused_vllm_us": 12.902,
+      "inductor_triton_us": 11.264,
+      "custom_cuda_sm89_us": 4.301,
+      "speedup_vs_unfused": 3.0,
+      "speedup_vs_inductor": 2.62
+    },
+    {
+      "hidden_size": 5120,
+      "num_tokens": 1024,
+      "unfused_vllm_us": 33.382,
+      "inductor_triton_us": 30.003,
+      "custom_cuda_sm89_us": 11.878,
+      "speedup_vs_unfused": 2.81,
+      "speedup_vs_inductor": 2.53
+    }
+  ],
+  "qknorm_rope_kv_write_7in1": [
+    {
+      "heads": "32Q/8KV",
+      "num_tokens": 1,
+      "unfused_v1_us": 6.451,
+      "phase1_plus_cache_us": 2.765,
+      "fused_7in1_cuda_us": 1.843,
+      "speedup_vs_unfused_v1": 3.5,
+      "speedup_vs_phase1": 1.5
+    },
+    {
+      "heads": "32Q/8KV",
+      "num_tokens": 16,
+      "unfused_v1_us": 11.674,
+      "phase1_plus_cache_us": 4.506,
+      "fused_7in1_cuda_us": 1.843,
+      "speedup_vs_unfused_v1": 6.33,
+      "speedup_vs_phase1": 2.44
+    },
+    {
+      "heads": "32Q/8KV",
+      "num_tokens": 64,
+      "unfused_v1_us": 13.414,
+      "phase1_plus_cache_us": 5.12,
+      "fused_7in1_cuda_us": 2.355,
+      "speedup_vs_unfused_v1": 5.7,
+      "speedup_vs_phase1": 2.17
+    },
+    {
+      "heads": "32Q/8KV",
+      "num_tokens": 256,
+      "unfused_v1_us": 22.528,
+      "phase1_plus_cache_us": 7.885,
+      "fused_7in1_cuda_us": 3.891,
+      "speedup_vs_unfused_v1": 5.79,
+      "speedup_vs_phase1": 2.03
+    },
+    {
+      "heads": "32Q/8KV",
+      "num_tokens": 1024,
+      "unfused_v1_us": 56.013,
+      "phase1_plus_cache_us": 15.872,
+      "fused_7in1_cuda_us": 9.626,
+      "speedup_vs_unfused_v1": 5.82,
+      "speedup_vs_phase1": 1.65
+    },
+    {
+      "heads": "40Q/8KV",
+      "num_tokens": 1,
+      "unfused_v1_us": 6.246,
+      "phase1_plus_cache_us": 2.662,
+      "fused_7in1_cuda_us": 1.843,
+      "speedup_vs_unfused_v1": 3.39,
+      "speedup_vs_phase1": 1.44
+    },
+    {
+      "heads": "40Q/8KV",
+      "num_tokens": 16,
+      "unfused_v1_us": 11.162,
+      "phase1_plus_cache_us": 4.301,
+      "fused_7in1_cuda_us": 1.843,
+      "speedup_vs_unfused_v1": 6.06,
+      "speedup_vs_phase1": 2.33
+    },
+    {
+      "heads": "40Q/8KV",
+      "num_tokens": 64,
+      "unfused_v1_us": 13.005,
+      "phase1_plus_cache_us": 4.813,
+      "fused_7in1_cuda_us": 2.458,
+      "speedup_vs_unfused_v1": 5.29,
+      "speedup_vs_phase1": 1.96
+    },
+    {
+      "heads": "40Q/8KV",
+      "num_tokens": 256,
+      "unfused_v1_us": 24.576,
+      "phase1_plus_cache_us": 8.192,
+      "fused_7in1_cuda_us": 4.301,
+      "speedup_vs_unfused_v1": 5.71,
+      "speedup_vs_phase1": 1.9
+    },
+    {
+      "heads": "40Q/8KV",
+      "num_tokens": 1024,
+      "unfused_v1_us": 63.795,
+      "phase1_plus_cache_us": 17.101,
+      "fused_7in1_cuda_us": 10.957,
+      "speedup_vs_unfused_v1": 5.82,
+      "speedup_vs_phase1": 1.56
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "arms": [
+    {
+      "name": "week8_14b_dp4_prefix_s44_native",
+      "mode": "native",
+      "seed": 44,
+      "metrics": {
+        "short": {
+          "stream_slo_goodput_req_s": 10.1767,
+          "p99_itl_ms": 67.482,
+          "p99_ttft_ms": 219.893,
+          "p95_ttft_ms": 200.5,
+          "slo_passed": "52/80",
+          "preemptions_total": 0,
+          "prefix_queries": 20736,
+          "prefix_hits": 240,
+          "prefix_hit_rate_pct": 1.16
+        },
+        "mixed": {
+          "stream_slo_goodput_req_s": 0.0,
+          "p99_itl_ms": 154.205,
+          "p99_ttft_ms": 15897.624,
+          "p95_ttft_ms": 14519.887,
+          "slo_passed": "0/80",
+          "preemptions_total": 20,
+          "prefix_queries": 3930568,
+          "prefix_hits": 1203104,
+          "prefix_hit_rate_pct": 30.61
+        }
+      }
+    },
+    {
+      "name": "week8_14b_dp4_prefix_s44_prefix_work",
+      "mode": "prefix_work",
+      "seed": 44,
+      "metrics": {
+        "short": {
+          "stream_slo_goodput_req_s": 6.9503,
+          "p99_itl_ms": 110.408,
+          "p99_ttft_ms": 258.348,
+          "p95_ttft_ms": 239.861,
+          "slo_passed": "36/80",
+          "preemptions_total": 0,
+          "prefix_queries": 20736,
+          "prefix_hits": 240,
+          "prefix_hit_rate_pct": 1.16
+        },
+        "mixed": {
+          "stream_slo_goodput_req_s": 0.0,
+          "p99_itl_ms": 151.427,
+          "p99_ttft_ms": 7805.978,
+          "p95_ttft_ms": 6257.841,
+          "slo_passed": "0/80",
+          "preemptions_total": 14,
+          "prefix_queries": 2746498,
+          "prefix_hits": 915600,
+          "prefix_hit_rate_pct": 33.34
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+diff --git a/vllm/config/scheduler.py b/vllm/config/scheduler.py
+index daf094d2df..f544e3f406 100644
+--- a/vllm/config/scheduler.py
++++ b/vllm/config/scheduler.py
+@@ -142,6 +142,11 @@ class SchedulerConfig:
+     structured outputs, speculative decoding, and pipeline parallelism.
+     """
+ 
++    bounded_short_prefill_threshold: int = 0
++    """Opt-in short prompt priority. Zero keeps native FCFS scheduling."""
++    bounded_short_prefill_max_bypass_ms: float = 1000.0
++    """Maximum wait before a long prompt can no longer be bypassed."""
++
+     def compute_hash(self) -> str:
+         """
+         WARNING: Whenever a new field is added to this config,
+@@ -162,6 +167,12 @@ class SchedulerConfig:
+         return hash_str
+ 
+     def __post_init__(self) -> None:
++        if self.bounded_short_prefill_threshold < 0:
++            raise ValueError("bounded_short_prefill_threshold must be nonnegative")
++        if self.bounded_short_prefill_threshold and (
++                self.bounded_short_prefill_max_bypass_ms <= 0
++                or not self.enable_chunked_prefill or self.policy != "fcfs"):
++            raise ValueError("Bounded short prefill requires FCFS chunked prefill")
+         if self.max_model_len is None:
+             self.max_model_len = 8192
+ 
+diff --git a/vllm/engine/arg_utils.py b/vllm/engine/arg_utils.py
+index 6bb794177d..60eda03af4 100644
+--- a/vllm/engine/arg_utils.py
++++ b/vllm/engine/arg_utils.py
+@@ -481,6 +481,10 @@ class EngineArgs:
+     """Custom logitproc types"""
+ 
+     async_scheduling: bool = SchedulerConfig.async_scheduling
++    bounded_short_prefill_threshold: int = \
++        SchedulerConfig.bounded_short_prefill_threshold
++    bounded_short_prefill_max_bypass_ms: float = \
++        SchedulerConfig.bounded_short_prefill_max_bypass_ms
+ 
+     kv_sharing_fast_prefill: bool = \
+         CacheConfig.kv_sharing_fast_prefill
+@@ -914,6 +918,10 @@ class EngineArgs:
+             **scheduler_kwargs["disable_hybrid_kv_cache_manager"])
+         scheduler_group.add_argument("--async-scheduling",
+                                      **scheduler_kwargs["async_scheduling"])
++        for field in ("bounded_short_prefill_threshold",
++                      "bounded_short_prefill_max_bypass_ms"):
++            scheduler_group.add_argument("--" + field.replace("_", "-"),
++                                         **scheduler_kwargs[field])
+ 
+         # vLLM arguments
+         vllm_kwargs = get_kwargs(VllmConfig)
+@@ -1377,6 +1385,8 @@ class EngineArgs:
+             disable_hybrid_kv_cache_manager=self.
+             disable_hybrid_kv_cache_manager,
+             async_scheduling=self.async_scheduling,
++            bounded_short_prefill_threshold=self.bounded_short_prefill_threshold,
++            bounded_short_prefill_max_bypass_ms=self.bounded_short_prefill_max_bypass_ms,
+         )
+ 
+         if not model_config.is_multimodal_model and self.default_mm_loras:
+diff --git a/vllm/v1/core/sched/scheduler.py b/vllm/v1/core/sched/scheduler.py
+index 2b2cd63c2e..2a8b230d74 100644
+--- a/vllm/v1/core/sched/scheduler.py
++++ b/vllm/v1/core/sched/scheduler.py
+@@ -73,6 +73,10 @@ class Scheduler(SchedulerInterface):
+         self.max_num_running_reqs = self.scheduler_config.max_num_seqs
+         self.max_num_scheduled_tokens = \
+             self.scheduler_config.max_num_batched_tokens
++        self._short_prefill_threshold = (
++            self.scheduler_config.bounded_short_prefill_threshold)
++        self._short_prefill_max_bypass_ms = (
++            self.scheduler_config.bounded_short_prefill_max_bypass_ms)
+         self.max_model_len = self.scheduler_config.max_model_len
+         self.enable_kv_cache_events = (
+             self.kv_events_config is not None
+@@ -188,6 +192,28 @@ class Scheduler(SchedulerInterface):
+         # chunked prefills, prefix caching, speculative decoding,
+         # and the "jump decoding" optimization in the future.
+ 
++        short_candidate = None
++        if self._short_prefill_threshold:
++            # Preserve order among decode and prefill requests.
++            self.running.sort(
++                key=lambda req: req.num_computed_tokens < req.num_prompt_tokens)
++            if self.waiting:
++                head = self.waiting.peek_request()
++                if (head.status == RequestStatus.WAITING and
++                        head.num_prompt_tokens <= self._short_prefill_threshold):
++                    short_candidate = head
++                elif (head.status == RequestStatus.WAITING and
++                      (time.time() - head.arrival_time) * 1000 <
++                      self._short_prefill_max_bypass_ms):
++                    for req in self.waiting:
++                        if (req.status == RequestStatus.WAITING and
++                                req.num_prompt_tokens <=
++                                self._short_prefill_threshold):
++                            self.waiting.remove_request(req)
++                            self.waiting.prepend_request(req)
++                            short_candidate = req
++                            break
++
+         scheduled_new_reqs: list[Request] = []
+         scheduled_resumed_reqs: list[Request] = []
+         scheduled_running_reqs: list[Request] = []
+@@ -196,6 +222,8 @@ class Scheduler(SchedulerInterface):
+         req_to_new_blocks: dict[str, KVCacheBlocks] = {}
+         num_scheduled_tokens: dict[str, int] = {}
+         token_budget = self.max_num_scheduled_tokens
++        short_reserve = (min(short_candidate.num_prompt_tokens,
++                             token_budget // 2) if short_candidate else 0)
+         # Encoder-related.
+         scheduled_encoder_inputs: dict[str, list[int]] = {}
+         encoder_compute_budget = self.max_num_encoder_input_tokens
+@@ -209,6 +237,15 @@ class Scheduler(SchedulerInterface):
+         req_index = 0
+         while req_index < len(self.running) and token_budget > 0:
+             request = self.running[req_index]
++            reserve_for_short = (
++                short_reserve and
++                request.num_computed_tokens < request.num_prompt_tokens and
++                request.num_prompt_tokens > self._short_prefill_threshold and
++                (time.time() - request.arrival_time) * 1000 <
++                self._short_prefill_max_bypass_ms)
++            if reserve_for_short and token_budget <= short_reserve:
++                req_index += 1
++                continue
+ 
+             num_new_tokens = (request.num_tokens_with_spec +
+                               request.num_output_placeholders -
+@@ -218,6 +255,9 @@ class Scheduler(SchedulerInterface):
+                 num_new_tokens = (
+                     self.scheduler_config.long_prefill_token_threshold)
+             num_new_tokens = min(num_new_tokens, token_budget)
++            if reserve_for_short:
++                num_new_tokens = min(num_new_tokens,
++                                     token_budget - short_reserve)
+ 
+             # Make sure the input position does not exceed the max model len.
+             # This is necessary when using spec decoding.

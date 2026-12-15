@@ -1,0 +1,160 @@
+{
+  "question": "Qwen3-14B FP8 DP2 to DP4 capacity scaling at 25 req/s",
+  "same_request_concurrency": 48,
+  "seeds": [
+    44,
+    45
+  ],
+  "rows": [
+    {
+      "seed": 44,
+      "topology": "dp2",
+      "result_dir": "/home/kerwang/code/vllm_project/experiments/week08/results/week8_p1_14b_dp2_rate25_s44_b1_work_aware",
+      "metrics": {
+        "short": {
+          "completed": 80,
+          "slo_pass_count": 80,
+          "goodput_req_s": 17.816256409646936,
+          "p99_ttft_ms": 174.65073958504934,
+          "p99_itl_ms": 70.97147285938263,
+          "duration_s": 4.490281132049859,
+          "preemptions": 0.0
+        },
+        "mixed": {
+          "completed": 80,
+          "slo_pass_count": 72,
+          "goodput_req_s": 8.159122101994692,
+          "p99_ttft_ms": 3003.253500540741,
+          "p99_itl_ms": 89.55449697095901,
+          "duration_s": 8.824478798080236,
+          "preemptions": 0.0
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "topology": "dp4",
+      "result_dir": "/home/kerwang/code/vllm_project/experiments/week08/results/week8_14b_fp8_dp4_rate25_s44",
+      "metrics": {
+        "short": {
+          "completed": 80,
+          "slo_pass_count": 80,
+          "goodput_req_s": 17.912759311372724,
+          "p99_ttft_ms": 155.8209635550156,
+          "p99_itl_ms": 70.53519915323696,
+          "duration_s": 4.466090266127139,
+          "preemptions": 0.0
+        },
+        "mixed": {
+          "completed": 80,
+          "slo_pass_count": 80,
+          "goodput_req_s": 12.705273973678443,
+          "p99_ttft_ms": 800.0622851168711,
+          "p99_itl_ms": 85.48880262300369,
+          "duration_s": 6.296597788110375,
+          "preemptions": 0.0
+        }
+      }
+    },
+    {
+      "seed": 45,
+      "topology": "dp2",
+      "result_dir": "/home/kerwang/code/vllm_project/experiments/week08/results/week8_p1_14b_dp2_rate25_s45_b1_work_aware",
+      "metrics": {
+        "short": {
+          "completed": 80,
+          "slo_pass_count": 80,
+          "goodput_req_s": 17.44574501596517,
+          "p99_ttft_ms": 240.37111314944914,
+          "p99_itl_ms": 71.02082452736795,
+          "duration_s": 4.585645378101617,
+          "preemptions": 0.0
+        },
+        "mixed": {
+          "completed": 80,
+          "slo_pass_count": 69,
+          "goodput_req_s": 7.76443441988879,
+          "p99_ttft_ms": 2539.1268154699333,
+          "p99_itl_ms": 93.06253815535456,
+          "duration_s": 8.886674324050546,
+          "preemptions": 0.0
+        }
+      }
+    },
+    {
+      "seed": 45,
+      "topology": "dp4",
+      "result_dir": "/home/kerwang/code/vllm_project/experiments/week08/results/week8_14b_fp8_dp4_rate25_s45",
+      "metrics": {
+        "short": {
+          "completed": 80,
+          "slo_pass_count": 80,
+          "goodput_req_s": 17.854512342024076,
+          "p99_ttft_ms": 145.9422789188101,
+          "p99_itl_ms": 69.17318059597164,
+          "duration_s": 4.480660040862858,
+          "preemptions": 0.0
+        },
+        "mixed": {
+          "completed": 80,
+          "slo_pass_count": 80,
+          "goodput_req_s": 12.363066570379818,
+          "p99_ttft_ms": 913.0654775537547,
+          "p99_itl_ms": 84.97604766394942,
+          "duration_s": 6.470886453986168,
+          "preemptions": 0.0
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "topology": "dp2_replay",
+      "result_dir": "/home/kerwang/code/vllm_project/experiments/week08/results/week8_14b_fp8_dp2_replay_rate25_s44",
+      "metrics": {
+        "short": {
+          "completed": 80,
+          "slo_pass_count": 80,
+          "goodput_req_s": 17.81436212444257,
+          "p99_ttft_ms": 182.8636762360111,
+          "p99_itl_ms": 71.27441461198032,
+          "duration_s": 4.490758604835719,
+          "preemptions": 0.0
+        },
+        "mixed": {
+          "completed": 80,
+          "slo_pass_count": 71,
+          "goodput_req_s": 8.16308754713233,
+          "p99_ttft_ms": 2756.8132303887974,
+          "p99_itl_ms": 90.45018628705293,
+          "duration_s": 8.697689396329224,
+          "preemptions": 0.0
+        }
+      }
+    },
+    {
+      "seed": 45,
+      "topology": "dp2_replay",
+      "result_dir": "/home/kerwang/code/vllm_project/experiments/week08/results/week8_14b_fp8_dp2_replay_rate25_s45",
+      "metrics": {
+        "short": {
+          "completed": 80,
+          "slo_pass_count": 80,
+          "goodput_req_s": 17.535957232000325,
+          "p99_ttft_ms": 168.03160404786462,
+          "p99_itl_ms": 71.21051737107337,
+          "duration_s": 4.562054921872914,
+          "preemptions": 0.0
+        },
+        "mixed": {
+          "completed": 80,
+          "slo_pass_count": 72,
+          "goodput_req_s": 8.041492279192136,
+          "p99_ttft_ms": 2630.573594276792,
+          "p99_itl_ms": 92.77229800820349,
+          "duration_s": 8.9535620380193,
+          "preemptions": 0.0
+        }
+      }
+    }
+  ]
+}

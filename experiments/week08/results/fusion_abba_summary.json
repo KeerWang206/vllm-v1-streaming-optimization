@@ -1,0 +1,271 @@
+{
+  "_provenance": {
+    "source_file": "week8_marlin_and_deep_fusion_summary.json",
+    "source_sha256": "9c8b316fead667118a571cbed3c383efdbb629d2088bd6975f14920c8644e091",
+    "note": "selected fields from original measured summary; values unchanged"
+  },
+  "perfetto_4kernel_trace": {
+    "trace_file": "/home/kerwang/code/vllm_project/experiments/week08/results/week8_perfetto_4b_fp8_4kernel_verify/budget_512/torch_profiles/hpc_1983084.1797123521394423094.pt.trace.json.gz",
+    "counts": {
+      "fused_add_rmsnorm_dynamic_fp8": 20880,
+      "fused_qk_norm_rope_cache_write": 10440,
+      "fused_silu_mul_dynamic_fp8": 9280,
+      "reshape_and_cache_flash": 0,
+      "legacy_fragmented_qknorm_rope": 0,
+      "triton_poi_fused_view": 0,
+      "total_gpu_kernels": 131488
+    },
+    "avg_us": {
+      "fused_add_rmsnorm_dynamic_fp8": 3.574,
+      "fused_qk_norm_rope_cache_write": 4.949,
+      "fused_silu_mul_dynamic_fp8": 8.663,
+      "reshape_and_cache_flash": 0.0,
+      "legacy_fragmented_qknorm_rope": 0.0,
+      "triton_poi_fused_view": 0.0
+    }
+  },
+  "abba_4b_fp8_4kernel": {
+    "arms": [
+      {
+        "name": "week8_4b_fp8_4kernel_abba_s42_a1_unfused",
+        "fuse_mode": "none",
+        "seed": 42,
+        "metrics": {
+          "short": {
+            "stream_slo_goodput_req_s": 13.8366,
+            "p99_itl_ms": 16.86,
+            "p99_ttft_ms": 60.002,
+            "p99_tpot_ms": 8.144,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          },
+          "mixed": {
+            "stream_slo_goodput_req_s": 11.2853,
+            "p99_itl_ms": 42.93,
+            "p99_ttft_ms": 1129.5,
+            "p99_tpot_ms": 39.066,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          }
+        }
+      },
+      {
+        "name": "week8_4b_fp8_4kernel_abba_s42_b1_full4",
+        "fuse_mode": "full4",
+        "seed": 42,
+        "metrics": {
+          "short": {
+            "stream_slo_goodput_req_s": 13.8584,
+            "p99_itl_ms": 16.003,
+            "p99_ttft_ms": 63.934,
+            "p99_tpot_ms": 8.07,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          },
+          "mixed": {
+            "stream_slo_goodput_req_s": 11.5318,
+            "p99_itl_ms": 42.118,
+            "p99_ttft_ms": 1057.509,
+            "p99_tpot_ms": 38.237,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          }
+        }
+      },
+      {
+        "name": "week8_4b_fp8_4kernel_abba_s42_b2_full4",
+        "fuse_mode": "full4",
+        "seed": 42,
+        "metrics": {
+          "short": {
+            "stream_slo_goodput_req_s": 13.8657,
+            "p99_itl_ms": 13.412,
+            "p99_ttft_ms": 62.463,
+            "p99_tpot_ms": 7.851,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          },
+          "mixed": {
+            "stream_slo_goodput_req_s": 11.5107,
+            "p99_itl_ms": 41.928,
+            "p99_ttft_ms": 1042.081,
+            "p99_tpot_ms": 38.238,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          }
+        }
+      },
+      {
+        "name": "week8_4b_fp8_4kernel_abba_s42_a2_unfused",
+        "fuse_mode": "none",
+        "seed": 42,
+        "metrics": {
+          "short": {
+            "stream_slo_goodput_req_s": 13.8332,
+            "p99_itl_ms": 13.889,
+            "p99_ttft_ms": 63.141,
+            "p99_tpot_ms": 8.098,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          },
+          "mixed": {
+            "stream_slo_goodput_req_s": 11.2996,
+            "p99_itl_ms": 41.948,
+            "p99_ttft_ms": 1122.549,
+            "p99_tpot_ms": 39.023,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          }
+        }
+      },
+      {
+        "name": "week8_4b_fp8_4kernel_abba_s43_a1_unfused",
+        "fuse_mode": "none",
+        "seed": 43,
+        "metrics": {
+          "short": {
+            "stream_slo_goodput_req_s": 13.852,
+            "p99_itl_ms": 20.764,
+            "p99_ttft_ms": 51.622,
+            "p99_tpot_ms": 8.171,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          },
+          "mixed": {
+            "stream_slo_goodput_req_s": 11.8464,
+            "p99_itl_ms": 42.841,
+            "p99_ttft_ms": 578.643,
+            "p99_tpot_ms": 38.735,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          }
+        }
+      },
+      {
+        "name": "week8_4b_fp8_4kernel_abba_s43_b1_full4",
+        "fuse_mode": "full4",
+        "seed": 43,
+        "metrics": {
+          "short": {
+            "stream_slo_goodput_req_s": 13.8821,
+            "p99_itl_ms": 20.27,
+            "p99_ttft_ms": 47.9,
+            "p99_tpot_ms": 7.926,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          },
+          "mixed": {
+            "stream_slo_goodput_req_s": 12.0963,
+            "p99_itl_ms": 41.303,
+            "p99_ttft_ms": 568.776,
+            "p99_tpot_ms": 36.645,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          }
+        }
+      }
+    ],
+    "s42_unfused_median_goodput": 11.2924,
+    "s42_full4_median_goodput": 11.5213,
+    "s42_gain_pct": 2.03
+  },
+  "abba_14b_fp8_4kernel": {
+    "arms": [
+      {
+        "name": "week8_14b_fp8_4kernel_abba_s42_a1_unfused",
+        "fuse_mode": "none",
+        "seed": 42,
+        "metrics": {
+          "short": {
+            "stream_slo_goodput_req_s": 8.6701,
+            "p99_itl_ms": 67.616,
+            "p99_ttft_ms": 166.948,
+            "p99_tpot_ms": 22.945,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          },
+          "mixed": {
+            "stream_slo_goodput_req_s": 4.8969,
+            "p99_itl_ms": 88.738,
+            "p99_ttft_ms": 1642.339,
+            "p99_tpot_ms": 71.53,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          }
+        }
+      },
+      {
+        "name": "week8_14b_fp8_4kernel_abba_s42_b1_full4",
+        "fuse_mode": "full4",
+        "seed": 42,
+        "metrics": {
+          "short": {
+            "stream_slo_goodput_req_s": 8.6837,
+            "p99_itl_ms": 67.174,
+            "p99_ttft_ms": 172.699,
+            "p99_tpot_ms": 22.642,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          },
+          "mixed": {
+            "stream_slo_goodput_req_s": 4.9718,
+            "p99_itl_ms": 87.661,
+            "p99_ttft_ms": 1583.513,
+            "p99_tpot_ms": 70.125,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          }
+        }
+      },
+      {
+        "name": "week8_14b_fp8_4kernel_abba_s42_b2_full4",
+        "fuse_mode": "full4",
+        "seed": 42,
+        "metrics": {
+          "short": {
+            "stream_slo_goodput_req_s": 8.6631,
+            "p99_itl_ms": 66.94,
+            "p99_ttft_ms": 159.912,
+            "p99_tpot_ms": 22.73,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          },
+          "mixed": {
+            "stream_slo_goodput_req_s": 4.9604,
+            "p99_itl_ms": 87.589,
+            "p99_ttft_ms": 1587.358,
+            "p99_tpot_ms": 70.667,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          }
+        }
+      },
+      {
+        "name": "week8_14b_fp8_4kernel_abba_s42_a2_unfused",
+        "fuse_mode": "none",
+        "seed": 42,
+        "metrics": {
+          "short": {
+            "stream_slo_goodput_req_s": 8.6682,
+            "p99_itl_ms": 68.1,
+            "p99_ttft_ms": 176.942,
+            "p99_tpot_ms": 22.969,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          },
+          "mixed": {
+            "stream_slo_goodput_req_s": 4.895,
+            "p99_itl_ms": 89.28,
+            "p99_ttft_ms": 1645.019,
+            "p99_tpot_ms": 71.562,
+            "preemptions_total": 0,
+            "slo_passed_median": "80/80"
+          }
+        }
+      }
+    ],
+    "s42_unfused_median_goodput": 4.8959,
+    "s42_full4_median_goodput": 4.9661,
+    "s42_gain_pct": 1.43
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "objective": "Short-prompt P95 TTFT under mixed 50 req/s, with bounded mixed goodput, long TTFT and stream ITL",
+  "gates": {
+    "abba_seed42": true,
+    "holdout_seed43": true
+  },
+  "validated": true,
+  "comparisons": {
+    "abba_seed42": {
+      "median_by_strategy": {
+        "fcfs": {
+          "mixed_stream_goodput_req_s": 9.736863549866733,
+          "mixed_p99_itl_ms": 84.51948887435717,
+          "short_p95_ttft_ms": 1751.7425639904104,
+          "long_p95_ttft_ms": 1797.984281938989,
+          "mixed_successes": [
+            77,
+            77
+          ]
+        },
+        "priority": {
+          "mixed_stream_goodput_req_s": 9.958209740382799,
+          "mixed_p99_itl_ms": 85.77142674941568,
+          "short_p95_ttft_ms": 672.056295420043,
+          "long_p95_ttft_ms": 1883.3235642523507,
+          "mixed_successes": [
+            79,
+            79
+          ]
+        }
+      },
+      "mixed_goodput_change_pct": 2.2732801931798274,
+      "short_p95_ttft_change_pct": -61.63498511510039,
+      "long_p95_ttft_change_pct": 4.746386449014439
+    },
+    "holdout_seed43": {
+      "median_by_strategy": {
+        "fcfs": {
+          "mixed_stream_goodput_req_s": 10.188639689709232,
+          "mixed_p99_itl_ms": 85.0579691445455,
+          "short_p95_ttft_ms": 1660.2937737712637,
+          "long_p95_ttft_ms": 1722.758403979242,
+          "mixed_successes": [
+            80
+          ]
+        },
+        "priority": {
+          "mixed_stream_goodput_req_s": 10.171385784350598,
+          "mixed_p99_itl_ms": 84.5653131464496,
+          "short_p95_ttft_ms": 526.0929954238234,
+          "long_p95_ttft_ms": 1801.9139209995049,
+          "mixed_successes": [
+            80
+          ]
+        }
+      },
+      "mixed_goodput_change_pct": -0.1693445433747276,
+      "short_p95_ttft_change_pct": -68.31325854888723,
+      "long_p95_ttft_change_pct": 4.594696321749403
+    }
+  },
+  "arms": [
+    {
+      "label": "s42_a1",
+      "seed": 42,
+      "strategy": "fcfs",
+      "audit_status": "PASS",
+      "mixed_stream_goodput_req_s": 9.74164092138627,
+      "mixed_p99_itl_ms": 84.52819776721297,
+      "mixed_p99_ttft_ms": 2024.5821915706617,
+      "mixed_successes": 77,
+      "preemptions": 0.0,
+      "groups": {
+        "short": {
+          "count": 60,
+          "p50_ttft_ms": 304.72227348946035,
+          "p95_ttft_ms": 1750.003640493378,
+          "slo_successes": 58
+        },
+        "long": {
+          "count": 20,
+          "p50_ttft_ms": 678.1525847036391,
+          "p95_ttft_ms": 1797.0054813893514,
+          "slo_successes": 19
+        }
+      },
+      "exact_text_matches_vs_seed_fcfs_a1": 80
+    },
+    {
+      "label": "s42_b1",
+      "seed": 42,
+      "strategy": "priority",
+      "audit_status": "PASS",
+      "mixed_stream_goodput_req_s": 9.970102587550599,
+      "mixed_p99_itl_ms": 86.71568199060854,
+      "mixed_p99_ttft_ms": 1910.5434218607832,
+      "mixed_successes": 79,
+      "preemptions": 0.0,
+      "groups": {
+        "short": {
+          "count": 60,
+          "p50_ttft_ms": 238.03340597078204,
+          "p95_ttft_ms": 701.903468929231,
+          "slo_successes": 60
+        },
+        "long": {
+          "count": 20,
+          "p50_ttft_ms": 793.0569269228727,
+          "p95_ttft_ms": 1880.4187095724049,
+          "slo_successes": 19
+        }
+      },
+      "exact_text_matches_vs_seed_fcfs_a1": 78
+    },
+    {
+      "label": "s42_b2",
+      "seed": 42,
+      "strategy": "priority",
+      "audit_status": "PASS",
+      "mixed_stream_goodput_req_s": 9.946316893214998,
+      "mixed_p99_itl_ms": 84.82717150822282,
+      "mixed_p99_ttft_ms": 1916.5780029306177,
+      "mixed_successes": 79,
+      "preemptions": 0.0,
+      "groups": {
+        "short": {
+          "count": 60,
+          "p50_ttft_ms": 237.30814177542925,
+          "p95_ttft_ms": 642.2091219108551,
+          "slo_successes": 60
+        },
+        "long": {
+          "count": 20,
+          "p50_ttft_ms": 875.1659158151597,
+          "p95_ttft_ms": 1886.2284189322966,
+          "slo_successes": 19
+        }
+      },
+      "exact_text_matches_vs_seed_fcfs_a1": 78
+    },
+    {
+      "label": "s42_a2",
+      "seed": 42,
+      "strategy": "fcfs",
+      "audit_status": "PASS",
+      "mixed_stream_goodput_req_s": 9.732086178347197,
+      "mixed_p99_itl_ms": 84.51077998150137,
+      "mixed_p99_ttft_ms": 2025.9034363972023,
+      "mixed_successes": 77,
+      "preemptions": 0.0,
+      "groups": {
+        "short": {
+          "count": 60,
+          "p50_ttft_ms": 293.9682099968195,
+          "p95_ttft_ms": 1753.4814874874428,
+          "slo_successes": 58
+        },
+        "long": {
+          "count": 20,
+          "p50_ttft_ms": 679.9196363426745,
+          "p95_ttft_ms": 1798.9630824886265,
+          "slo_successes": 19
+        }
+      },
+      "exact_text_matches_vs_seed_fcfs_a1": 78
+    },
+    {
+      "label": "s43_a1",
+      "seed": 43,
+      "strategy": "fcfs",
+      "audit_status": "PASS",
+      "mixed_stream_goodput_req_s": 10.188639689709232,
+      "mixed_p99_itl_ms": 85.0579691445455,
+      "mixed_p99_ttft_ms": 1943.4829015331343,
+      "mixed_successes": 80,
+      "preemptions": 0.0,
+      "groups": {
+        "short": {
+          "count": 60,
+          "p50_ttft_ms": 288.16867200657725,
+          "p95_ttft_ms": 1660.2937737712637,
+          "slo_successes": 60
+        },
+        "long": {
+          "count": 20,
+          "p50_ttft_ms": 706.5432607196271,
+          "p95_ttft_ms": 1722.758403979242,
+          "slo_successes": 20
+        }
+      },
+      "exact_text_matches_vs_seed_fcfs_a1": 80
+    },
+    {
+      "label": "s43_b1",
+      "seed": 43,
+      "strategy": "priority",
+      "audit_status": "PASS",
+      "mixed_stream_goodput_req_s": 10.171385784350598,
+      "mixed_p99_itl_ms": 84.5653131464496,
+      "mixed_p99_ttft_ms": 1828.7113831797603,
+      "mixed_successes": 80,
+      "preemptions": 0.0,
+      "groups": {
+        "short": {
+          "count": 60,
+          "p50_ttft_ms": 240.16886437311769,
+          "p95_ttft_ms": 526.0929954238234,
+          "slo_successes": 60
+        },
+        "long": {
+          "count": 20,
+          "p50_ttft_ms": 898.6732894554734,
+          "p95_ttft_ms": 1801.9139209995049,
+          "slo_successes": 20
+        }
+      },
+      "exact_text_matches_vs_seed_fcfs_a1": 78
+    }
+  ]
+}

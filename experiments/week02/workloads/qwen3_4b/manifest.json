@@ -1,0 +1,26 @@
+{
+  "model": "models/Qwen3-4B",
+  "tokenizer_class": "Qwen2TokenizerFast",
+  "short_target_tokens": 256,
+  "long_target_tokens": 3072,
+  "long_count": 20,
+  "output_tokens": 64,
+  "datasets": {
+    "short": {
+      "path": "experiments/week02/workloads/qwen3_4b/short.jsonl",
+      "sha256": "319e4482036efb1295ed1c417e465eee3f5b7f75c4aade02287c0dccada8345d",
+      "count": 80,
+      "prompt_tokens_min": 256,
+      "prompt_tokens_mean": 256,
+      "prompt_tokens_max": 256
+    },
+    "mixed": {
+      "path": "experiments/week02/workloads/qwen3_4b/mixed.jsonl",
+      "sha256": "34827e67b7e5b83d907e6caf975dd084daa0bd659c7baf1eb753c8dd82fe644a",
+      "count": 80,
+      "prompt_tokens_min": 256,
+      "prompt_tokens_mean": 960,
+      "prompt_tokens_max": 3072
+    }
+  }
+}

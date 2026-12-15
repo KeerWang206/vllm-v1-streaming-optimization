@@ -1,0 +1,20 @@
+{
+  "trace_file": "/home/kerwang/code/vllm_project/experiments/week08/results/week8_perfetto_4b_fp8_4kernel_verify/budget_512/torch_profiles/hpc_1983084.1797123521394423094.pt.trace.json.gz",
+  "counts": {
+    "fused_add_rmsnorm_dynamic_fp8": 20880,
+    "fused_qk_norm_rope_cache_write": 10440,
+    "fused_silu_mul_dynamic_fp8": 9280,
+    "reshape_and_cache_flash": 0,
+    "legacy_fragmented_qknorm_rope": 0,
+    "triton_poi_fused_view": 0,
+    "total_gpu_kernels": 131488
+  },
+  "avg_us": {
+    "fused_add_rmsnorm_dynamic_fp8": 3.574,
+    "fused_qk_norm_rope_cache_write": 4.949,
+    "fused_silu_mul_dynamic_fp8": 8.663,
+    "reshape_and_cache_flash": 0.0,
+    "legacy_fragmented_qknorm_rope": 0.0,
+    "triton_poi_fused_view": 0.0
+  }
+}

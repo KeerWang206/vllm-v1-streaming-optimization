@@ -1,0 +1,24 @@
+{
+  "model": "models/Qwen3-4B",
+  "output_tokens": 64,
+  "description": "20 repeated 2700-token group prefixes, four unique suffixes each, shuffled across groups",
+  "shuffle_seed": 2026,
+  "datasets": {
+    "short": {
+      "path": "experiments/week05/workloads/qwen3_4b_prefix_locality/short.jsonl",
+      "sha256": "319e4482036efb1295ed1c417e465eee3f5b7f75c4aade02287c0dccada8345d",
+      "count": 80,
+      "prompt_tokens_min": 256,
+      "prompt_tokens_mean": 256.0,
+      "prompt_tokens_max": 256
+    },
+    "mixed": {
+      "path": "experiments/week05/workloads/qwen3_4b_prefix_locality/mixed.jsonl",
+      "sha256": "961ba51a05736261351b998e25587297102ef32f974c095e2d2c9e286306e962",
+      "count": 80,
+      "prompt_tokens_min": 2722,
+      "prompt_tokens_mean": 2722.0,
+      "prompt_tokens_max": 2722
+    }
+  }
+}

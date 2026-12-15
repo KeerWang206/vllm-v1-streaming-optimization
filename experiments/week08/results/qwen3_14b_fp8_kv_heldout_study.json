@@ -1,0 +1,31 @@
+{
+  "model": "/home/kerwang/code/vllm_project/models/Qwen3-14B",
+  "ignored_layers": [
+    "lm_head",
+    "model.layers.24.mlp.down_proj",
+    "model.layers.3.mlp.down_proj"
+  ],
+  "elapsed_seconds": 334.05,
+  "w8a8_fp8_unit_fp8_kv": {
+    "eval_tokens": 7673,
+    "ref_ppl": 4.3493,
+    "quant_ppl": 4.3632,
+    "ppl_delta": 0.0139,
+    "mean_kl_div": 0.007418,
+    "p95_kl_div": 0.02516,
+    "mean_logits_cosine": 0.99708,
+    "top1_agreement_pct": 96.85,
+    "top5_agreement_pct": 100.0
+  },
+  "w8a8_fp8_dynamic_fp8_kv": {
+    "eval_tokens": 7673,
+    "ref_ppl": 4.3493,
+    "quant_ppl": 4.3404,
+    "ppl_delta": -0.0089,
+    "mean_kl_div": 0.008004,
+    "p95_kl_div": 0.024014,
+    "mean_logits_cosine": 0.997189,
+    "top1_agreement_pct": 96.87,
+    "top5_agreement_pct": 100.0
+  }
+}

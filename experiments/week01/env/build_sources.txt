@@ -1,0 +1,20 @@
+vLLM source: v0.11.0, b8b302cde434df8c9289a2b465406b47ebab1c2d
+CUDA toolkit: /usr/local/cuda-12.6, nvcc 12.6.77
+Host compiler: /usr/bin/gcc-11 and /usr/bin/g++-11
+Target GPU architecture: 8.9 (RTX 4090 D)
+
+CUTLASS v4.0.0 (vLLM CMakeLists.txt)
+https://codeload.github.com/NVIDIA/cutlass/tar.gz/refs/tags/v4.0.0
+SHA256 44a121c5878827875856c175ebe82e955062e37cd61fcdf31ebe2e8874f2fc5c
+
+vLLM FlashAttention ee4d25bd84e0cbc7e0b9b9685085fd5db2dcb62a
+https://codeload.github.com/vllm-project/flash-attention/tar.gz/ee4d25bd84e0cbc7e0b9b9685085fd5db2dcb62a
+SHA256 43336897cb2f264bf607778705b6986f2559bcc36a9df5c78d340ca5b3885183
+
+FlashAttention CUTLASS submodule 62750a2b75c802660e4894434dc55e839f322277
+https://codeload.github.com/NVIDIA/cutlass/tar.gz/62750a2b75c802660e4894434dc55e839f322277
+SHA256 78816d6c6d97793b5b59ef2a702174cb85b78dfcefc8fe2489964de2e42f17d2
+
+FlashMLA 5f65b85703c7ed75fda01e06495077caad207c3f
+https://codeload.github.com/vllm-project/FlashMLA/tar.gz/5f65b85703c7ed75fda01e06495077caad207c3f
+SHA256 85b6250e5012979d1c3bfa84e97a472d63ad015e210f225cdc49c2ba9b28a8ac
