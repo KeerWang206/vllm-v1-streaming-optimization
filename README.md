@@ -39,32 +39,87 @@ scripts/             源码重建与资源检查
 
 运行时的数据流、补丁对应的 vLLM 文件和开关见[架构说明](docs/architecture.md)。
 
-## 实现与复现
+## 复现
 
-1. 在仓库根目录重建 vLLM 源码：
+以下命令均在仓库根目录执行。
 
-   ```bash
-   python3 scripts/setup_source.py
-   ```
+### 1. 准备源码与环境
 
-   脚本检出固定提交 `b8b302cde434df8c9289a2b465406b47ebab1c2d`，并依次应用 CUDA、路由和调度补丁。已有本地 vLLM Git 仓库时，可传入 `--source /path/to/vllm`。
+安装 Python 3.12、CUDA Toolkit 12.6、GCC/G++ 11、`uv` 和与 cu126 匹配的 PyTorch。依赖版本及 CUTLASS、FlashAttention、FlashMLA 的来源见[构建来源](configs/build_sources.txt)和[约束文件](configs/constraints-cu126.txt)。
 
-2. 按[复现指南](docs/reproduce.md)安装 Python/CUDA 依赖、编译 `_qwen3_fused_C`，并将 Qwen3 权重放到 `models/`。量化导出还需准备 `data/source/sharegpt_1000_source.jsonl`。
+```bash
+python3 scripts/setup_source.py
+```
 
-3. 检查负载文件和服务配置：
+该脚本检出 vLLM 固定提交 `b8b302cde434df8c9289a2b465406b47ebab1c2d`，并在 `vllm_source/` 中应用 CUDA 融合、DP 路由和短 Prefill 补丁。已有本地 vLLM Git 仓库时，可添加 `--source /path/to/vllm`。
 
-   ```bash
-   python3 scripts/verify_assets.py
-   vllm_source/.venv/bin/python tools/benchmark/serve.py --dry-run --gpu 0 --model models/Qwen3-4B --source-dir vllm_source --workload-dir data/workloads/qwen3_4b_mixed --output-dir /tmp/vllm-dry-run --budgets 1024 --rates 50 --repeats 1 --ttft-slo-ms 2000 --tpot-slo-ms 100 --itl-slo-ms 100
-   ```
+```bash
+export CUDA_HOME=/usr/local/cuda-12.6
+export CC=/usr/bin/gcc-11
+export CXX=/usr/bin/g++-11
+export NVCC_CCBIN=/usr/bin/g++-11
+export CUDAHOSTCXX=/usr/bin/g++-11
+export TORCH_CUDA_ARCH_LIST=8.9
+export VLLM_TARGET_DEVICE=cuda
+uv venv --python 3.12 vllm_source/.venv
+uv pip install --python vllm_source/.venv/bin/python --constraint configs/constraints-cu126.txt -e ./vllm_source --torch-backend=cu126
+vllm_source/.venv/bin/python tools/kernels/build.py
+```
 
-4. 运行各模块的验证入口：
+如编译依赖需要本地源码，可按[构建来源](configs/build_sources.txt)准备归档，并设置 `VLLM_CUTLASS_SRC_DIR`、`VLLM_FLASH_ATTN_SRC_DIR` 和 `FLASH_MLA_SRC_DIR`。
 
-   ```bash
-   vllm_source/.venv/bin/python tools/quantization/quantize_qwen3.py --task 14b_export
-   vllm_source/.venv/bin/python tools/kernels/build.py
-   python3 tools/routing/run_prefix_router.py --dry-run
-   python3 tools/benchmark/topology_matrix.py --dry-run --output-dir /tmp/vllm-topology-check
-   ```
+### 2. 准备模型与数据
 
-   GPU 测量命令、模型准备、CPU/GPU 测试和输出目录见[复现指南](docs/reproduce.md)。
+将 Qwen3 权重放入 `models/Qwen3-4B`、`models/Qwen3-8B` 和 `models/Qwen3-14B`。对应 revision 为 4B `1cfa9a7208912126459214e8b04321603b3df60c`、8B `b968826d9c46dd6066d109eabc6255188de91218`、14B `40c069824f4251a91eefaf281ebe4c544efd3e18`；8B/14B 分片可用[哈希文件](configs/weights/)校验。
+
+量化导出需要 `data/source/sharegpt_1000_source.jsonl`，其 SHA-256 为 `c23a769a19085deec118f5113268d13c55920f173563c63cb815cde530012e9b`。固定服务负载位于 `data/workloads/`，GSM8K test 数据位于[data/datasets/gsm8k_test.jsonl](data/datasets/gsm8k_test.jsonl)。
+
+```bash
+vllm_source/.venv/bin/python tools/quantization/quantize_qwen3.py --task 14b_export
+```
+
+该命令导出 `models/Qwen3-14B-W8A8-FP8-Dynamic`，供 FP8/KV 矩阵使用。
+
+### 3. 检查配置与运行测试
+
+```bash
+python3 scripts/verify_assets.py
+vllm_source/.venv/bin/python tools/benchmark/serve.py --dry-run \
+  --gpu 0 --model models/Qwen3-4B --source-dir vllm_source \
+  --workload-dir data/workloads/qwen3_4b_mixed --output-dir /tmp/vllm-dry-run \
+  --budgets 1024 --rates 50 --repeats 1 \
+  --ttft-slo-ms 2000 --tpot-slo-ms 100 --itl-slo-ms 100
+python3 tools/routing/run_prefix_router.py --dry-run
+python3 tools/benchmark/topology_matrix.py --dry-run --output-dir /tmp/vllm-topology-check
+```
+
+CPU 定向测试需要 `models/Qwen3-0.6B` 供调度器读取配置：
+
+```bash
+export PYTHONPATH="$PWD/vllm_source"
+export VLLM_TEST_MODEL="$PWD/models/Qwen3-0.6B"
+vllm_source/.venv/bin/python -m pytest -q \
+  tests/routing/test_dp_prefix_router_cpu.py \
+  tests/scheduling/test_bounded_short_prefill_cpu.py
+```
+
+融合算子的 GPU 测试：
+
+```bash
+vllm_source/.venv/bin/python -m pytest -q \
+  tests/kernels/test_qwen3_fused_kernels.py \
+  tests/kernels/test_qwen3_deep_fused_kernels.py
+```
+
+### 4. 运行各模块
+
+准备好相应模型及空闲 GPU 后，按需运行：
+
+```bash
+python3 tools/quantization/run_fp8_kv_matrix.py
+python3 tools/routing/run_prefix_router.py
+python3 tools/scheduling/run_async_priority.py
+python3 tools/benchmark/topology_matrix.py --output-dir artifacts/topology/qwen3_8b
+```
+
+FP8/KV 矩阵使用 GPU 0/1 与量化后的 14B；DP4 路由使用 GPU 0–3 与 4B；异步短 Prefill 使用 GPU 1 与 4B；四卡拓扑使用 GPU 0–3 与 8B。运行器保存请求级结果、Prometheus 和 GPU 快照到 `artifacts/`。指标审计入口为[tools/benchmark/audit.py](tools/benchmark/audit.py)，按 TTFT ≤ 2 s、逐 token ITL ≤ 100 ms 计算流式 SLO Goodput。

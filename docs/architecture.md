@@ -30,4 +30,4 @@ flowchart LR
 
 `configs/` 固定构建和模型哈希；`data/workloads/` 保存请求集与 SHA-256 manifest；`tools/` 按功能模块放校准、构建和验证入口；新运行的日志、图、Trace 和服务输出统一进入被 Git 忽略的 `artifacts/`。`tests/` 包含可在 CPU 或 GPU 上运行的定向测试。
 
-环境准备、构建、验证和运行命令见[复现指南](reproduce.md)。
+环境准备、构建、验证和运行命令见[README 复现部分](../README.md#复现)。
