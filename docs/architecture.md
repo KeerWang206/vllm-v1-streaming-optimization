@@ -28,6 +28,6 @@ flowchart LR
 
 ## 仓库中的文件流
 
-`configs/` 固定构建和模型哈希；`data/workloads/` 保存不可变请求集与 SHA-256 manifest；`tools/` 按功能模块放校准、构建和验证入口；`data/evidence/` 保存已发布的结构化结果；新运行的日志、图、Trace 和服务输出统一进入被 Git 忽略的 `artifacts/`。`tests/` 包含可在 CPU 或 GPU 上运行的定向测试。这个划分让源码改动、输入、执行工具和测量结果各有固定位置。
+`configs/` 固定构建和模型哈希；`data/workloads/` 保存请求集与 SHA-256 manifest；`tools/` 按功能模块放校准、构建和验证入口；新运行的日志、图、Trace 和服务输出统一进入被 Git 忽略的 `artifacts/`。`tests/` 包含可在 CPU 或 GPU 上运行的定向测试。
 
-各数字对应的模型、负载、重复次数和适用边界见[结果说明](results.md)，固定环境与运行步骤见[复现指南](reproduce.md)。
+环境准备、构建、验证和运行命令见[复现指南](reproduce.md)。
